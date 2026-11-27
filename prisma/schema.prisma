@@ -105,6 +105,9 @@ model Accessory {
   imageUrl               String?
   imageSource            String?
 
+  // How many identical units this entry represents (e.g. 15 magazines)
+  quantity               Int             @default(1)
+
   // Round count persists with the accessory across all builds
   roundCount             Int             @default(0)
   roundCountLogs         RoundCountLog[]

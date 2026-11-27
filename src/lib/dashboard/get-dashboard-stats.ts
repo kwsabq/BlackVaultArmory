@@ -74,7 +74,8 @@ export interface DashboardStatsResponse {
 export async function getDashboardStats(): Promise<DashboardStatsResponse> {
   // Sequential queries — SQLite connection_limit=1 cannot handle concurrent reads
   const firearmCount = await prisma.firearm.count();
-  const accessoryCount = await prisma.accessory.count();
+  const accessoryQuantity = await prisma.accessory.aggregate({ _sum: { quantity: true } });
+  const accessoryCount = accessoryQuantity._sum.quantity ?? 0;
   const ammoStocks = await prisma.ammoStock.findMany({
     select: {
       id: true,

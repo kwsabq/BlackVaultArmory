@@ -29,6 +29,7 @@ interface Accessory {
   lastBatteryChangeDate: string | null;
   replacementIntervalDays: number | null;
   roundCount: number;
+  quantity: number;
 }
 
 function toDateInputValue(dateStr: string | null): string {
@@ -111,6 +112,7 @@ export default function EditAccessoryPage() {
       batteryType: (data.get("batteryType") as string) || null,
       lastBatteryChangeDate: (data.get("lastBatteryChangeDate") as string) || null,
       replacementIntervalDays: data.get("replacementIntervalDays") ? Number(data.get("replacementIntervalDays")) : null,
+      quantity: Math.max(1, Math.floor(Number(data.get("quantity"))) || 1),
     };
 
     try {
@@ -381,6 +383,22 @@ export default function EditAccessoryPage() {
                   />
                 </div>
               </div>
+            </div>
+
+            <div className="sm:w-1/2 sm:pr-2">
+              <label htmlFor="quantity" className={LABEL_CLASS}>
+                Quantity
+              </label>
+              <input
+                id="quantity"
+                name="quantity"
+                type="number"
+                min="1"
+                step="1"
+                defaultValue={accessory.quantity ?? 1}
+                required
+                className={INPUT_CLASS}
+              />
             </div>
           </fieldset>
 

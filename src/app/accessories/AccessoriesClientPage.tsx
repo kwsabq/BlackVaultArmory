@@ -51,6 +51,7 @@ interface AccessoryWithBuild {
   model: string | null;
   type: string;
   roundCount: number;
+  quantity: number;
   imageUrl: string | null;
   purchasePrice: number | null;
   acquisitionDate: Date | null;
@@ -80,6 +81,7 @@ export function AccessoriesClientPage({ accessories }: Props) {
     : accessories;
 
   const totalRounds = accessories.reduce((sum, a) => sum + a.roundCount, 0);
+  const totalUnits = accessories.reduce((sum, a) => sum + (a.quantity ?? 1), 0);
 
   return (
     <div className="min-h-full">
@@ -102,7 +104,7 @@ export function AccessoriesClientPage({ accessories }: Props) {
         <div className="flex flex-wrap items-center gap-4 sm:gap-6 mb-6 bg-vault-surface border border-vault-border rounded-lg px-4 sm:px-5 py-3">
           <div>
             <p className="text-[10px] uppercase tracking-widest text-vault-text-faint mb-0.5">Total Parts</p>
-            <p className="text-lg font-bold font-mono text-vault-text">{formatNumber(accessories.length)}</p>
+            <p className="text-lg font-bold font-mono text-vault-text">{formatNumber(totalUnits)}</p>
           </div>
           <div className="w-px h-8 bg-vault-border" />
           <div>
@@ -194,8 +196,11 @@ export function AccessoriesClientPage({ accessories }: Props) {
                     </Link>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <Link href={`/accessories/${accessory.id}`} className="min-w-0">
+                        <Link href={`/accessories/${accessory.id}`} className="min-w-0 flex items-center gap-1.5">
                           <p className="font-semibold text-vault-text truncate">{accessory.name}</p>
+                          {accessory.quantity > 1 && (
+                            <span className="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded border border-[#00C2FF]/30 bg-[#00C2FF]/10 text-[#00C2FF]">×{accessory.quantity}</span>
+                          )}
                         </Link>
                         <Link
                           href={`/accessories/${accessory.id}/edit`}
@@ -292,7 +297,10 @@ export function AccessoriesClientPage({ accessories }: Props) {
                           <td className="px-4 py-3">
                             <Link href={`/accessories/${accessory.id}`} className="block">
                               <p className="font-semibold text-vault-text group-hover:text-[#00C2FF] transition-colors truncate max-w-[180px] flex items-center gap-1">
-                                {accessory.name}
+                                <span className="truncate">{accessory.name}</span>
+                                {accessory.quantity > 1 && (
+                                  <span className="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded border border-[#00C2FF]/30 bg-[#00C2FF]/10 text-[#00C2FF]">×{accessory.quantity}</span>
+                                )}
                                 <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 shrink-0" />
                               </p>
                               {accessory.model && (

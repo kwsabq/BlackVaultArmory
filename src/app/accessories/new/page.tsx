@@ -34,6 +34,7 @@ export default function NewAccessoryPage() {
 
     const parsedPurchasePrice = Number(data.get("purchasePrice"));
     const parsedReplacementInterval = Number(data.get("replacementIntervalDays"));
+    const parsedQuantity = Math.floor(Number(data.get("quantity")));
     const payload = {
       name: data.get("name") as string,
       manufacturer: data.get("manufacturer") as string,
@@ -54,6 +55,7 @@ export default function NewAccessoryPage() {
           ? parsedReplacementInterval
           : null,
       initialRoundCount: data.get("initialRoundCount") ? Number(data.get("initialRoundCount")) : null,
+      quantity: Number.isFinite(parsedQuantity) && parsedQuantity >= 1 ? parsedQuantity : 1,
     };
 
     try {
@@ -261,6 +263,23 @@ export default function NewAccessoryPage() {
                   />
                 </div>
               </div>
+            </div>
+
+            <div className="sm:w-1/2 sm:pr-2">
+              <label htmlFor="quantity" className={LABEL_CLASS}>
+                Quantity
+                <HelpTip text="How many of this exact item you own, e.g. 15 identical magazines. They're tracked as one entry." />
+              </label>
+              <input
+                id="quantity"
+                name="quantity"
+                type="number"
+                min="1"
+                step="1"
+                defaultValue={1}
+                required
+                className={INPUT_CLASS}
+              />
             </div>
           </fieldset>
 

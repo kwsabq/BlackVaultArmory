@@ -7,6 +7,12 @@ function normalizeString(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function parseQuantity(value: unknown): number | null {
+  if (value === undefined || value === null || value === "") return null;
+  const parsed = Math.floor(Number(value));
+  return Number.isFinite(parsed) && parsed >= 1 ? parsed : NaN;
+}
+
 // GET /api/accessories/[id] - Get a single accessory with roundCountLogs and current buildSlots
 export async function GET(
   _request: NextRequest,
@@ -105,7 +111,16 @@ export async function PUT(
       batteryType,
       lastBatteryChangeDate,
       replacementIntervalDays,
+      quantity,
     } = body;
+
+    const parsedQuantity = parseQuantity(quantity);
+    if (Number.isNaN(parsedQuantity)) {
+      return NextResponse.json(
+        { error: "Quantity must be a whole number of 1 or more" },
+        { status: 400 }
+      );
+    }
 
     const existing = await prisma.accessory.findUnique({ where: { id } });
     if (!existing) {
@@ -131,6 +146,7 @@ export async function PUT(
         ...(notes !== undefined && { notes }),
         ...(imageUrl !== undefined && { imageUrl }),
         ...(imageSource !== undefined && { imageSource }),
+        ...(parsedQuantity !== null && { quantity: parsedQuantity }),
         ...(compatibleFirearmTypes !== undefined && { compatibleFirearmTypes }),
         ...(compatibleCalibers !== undefined && { compatibleCalibers }),
         ...(hasBattery !== undefined && { hasBattery: Boolean(hasBattery) }),

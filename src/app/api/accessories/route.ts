@@ -7,6 +7,12 @@ function normalizeString(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function parseQuantity(value: unknown): number | null {
+  if (value === undefined || value === null || value === "") return null;
+  const parsed = Math.floor(Number(value));
+  return Number.isFinite(parsed) && parsed >= 1 ? parsed : NaN;
+}
+
 // GET /api/accessories - List all accessories with current build name
 export async function GET(request: NextRequest) {
   try {
@@ -89,12 +95,21 @@ export async function POST(request: NextRequest) {
       lastBatteryChangeDate,
       replacementIntervalDays,
       initialRoundCount,
+      quantity,
     } = body;
 
     const normalizedName = normalizeString(name);
     if (!normalizedName) {
       return NextResponse.json(
         { error: "Missing required field: name" },
+        { status: 400 }
+      );
+    }
+
+    const parsedQuantity = parseQuantity(quantity);
+    if (Number.isNaN(parsedQuantity)) {
+      return NextResponse.json(
+        { error: "Quantity must be a whole number of 1 or more" },
         { status: 400 }
       );
     }
@@ -112,6 +127,7 @@ export async function POST(request: NextRequest) {
         notes: notes ?? null,
         imageUrl: imageUrl ?? null,
         imageSource: imageSource ?? null,
+        quantity: parsedQuantity ?? 1,
         compatibleFirearmTypes: compatibleFirearmTypes ?? null,
         compatibleCalibers: compatibleCalibers ?? null,
         hasBattery: Boolean(hasBattery),

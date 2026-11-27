@@ -84,6 +84,7 @@ interface Accessory {
   notes: string | null;
   imageUrl: string | null;
   roundCount: number;
+  quantity: number;
   roundCountLogs: RoundCountLog[];
   currentBuild: CurrentBuild | null;
   hasBattery: boolean;
@@ -313,7 +314,14 @@ export default function AccessoryDetailPage() {
               </span>
             )}
           </div>
-          <h1 className="text-xl font-bold text-vault-text">{accessory.name}</h1>
+          <h1 className="text-xl font-bold text-vault-text flex flex-wrap items-center gap-2">
+            {accessory.name}
+            {accessory.quantity > 1 && (
+              <span className="text-xs font-mono px-2 py-0.5 rounded border border-[#00C2FF]/30 bg-[#00C2FF]/10 text-[#00C2FF]">
+                Qty {accessory.quantity}
+              </span>
+            )}
+          </h1>
           <p className="text-sm text-vault-text-muted">{accessory.manufacturer}</p>
           <div className="mt-1"><RoundCountBadge roundCount={accessory.roundCount} /></div>
         </div>
